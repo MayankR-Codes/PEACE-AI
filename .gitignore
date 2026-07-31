@@ -1,0 +1,9 @@
+chat.txt
+training_data.jsonl
+faiss_index.bin
+metadata.json
+.env
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
