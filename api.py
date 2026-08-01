@@ -8,7 +8,7 @@ from pydantic import BaseModel
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
-from sentence_transformers import SentenceTransformer
+import requests
 
 load_dotenv()
 
@@ -45,8 +45,7 @@ def load_brain():
     else:
         print("WARNING: Database not found. Run build_faiss_index.py first!")
 
-    print("Loading offline embedding model...")
-    embedding_model = SentenceTransformer('all-MiniLM-L6-v2')
+    print("Using HuggingFace API for embeddings to save memory...")
     
     print("Initializing Gemini Client...")
     gemini_client = genai.Client()
@@ -59,8 +58,10 @@ def get_rag_context(user_input, top_k=15):
     if index is None or metadata is None:
         return ""
     try:
-        query_embedding = embedding_model.encode([user_input])
-        query_embedding_np = np.array(query_embedding).astype('float32')
+        url = "https://api-inference.huggingface.co/pipeline/feature-extraction/sentence-transformers/all-MiniLM-L6-v2"
+        res = requests.post(url, json={"inputs": [user_input]})
+        query_embedding = res.json()[0]
+        query_embedding_np = np.array([query_embedding]).astype('float32')
         distances, indices = index.search(query_embedding_np, top_k)
         
         context_chunks = []
